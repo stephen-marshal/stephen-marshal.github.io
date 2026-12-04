@@ -142,7 +142,9 @@ body.signed-in .hero { grid-template-columns: auto 1fr; gap: 22px; padding-botto
 body.signed-in .portrait { display: none; }
 body.signed-in .avatar { display: block; }
 body.signed-in .hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); }
-body.signed-in .name-underline, body.signed-in .quote, body.signed-in .latest:not(.projects) { display: none; }
+body.signed-in .name-underline, body.signed-in .quote, body.signed-in .latest { display: none; }
+/* The CV view has no Projects section (Dec 2026), so its links go too */
+body.signed-in .tb-projects, body.signed-in .contact-projects { display: none; }
 body.signed-in .role { margin-bottom: 14px; }
 .avatar {
   display: none; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; flex: none;
@@ -179,6 +181,36 @@ h2 {
 .skill-group h3 { margin: 0 0 12px; font-size: 0.95rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { background: var(--chip); color: var(--chip-text); border-radius: 999px; padding: 3px 11px; font-size: 0.8rem; font-weight: 500; }
+
+/* Skills: each group gets its own colour (8, then repeats): a colour bar on top,
+   a soft tint, a coloured heading marker and chips tinted to match. The markup is
+   unchanged, because terminal.js reads .skill-group / .chip. */
+.skill-group:nth-child(8n+1) { --g: #14a3ad; } /* teal   */
+.skill-group:nth-child(8n+2) { --g: #845ef7; } /* violet */
+.skill-group:nth-child(8n+3) { --g: #f76707; } /* orange */
+.skill-group:nth-child(8n+4) { --g: #37b24d; } /* green  */
+.skill-group:nth-child(8n+5) { --g: #339af0; } /* blue   */
+.skill-group:nth-child(8n+6) { --g: #e64980; } /* pink   */
+.skill-group:nth-child(8n+7) { --g: #f59f00; } /* amber  */
+.skill-group:nth-child(8n+8) { --g: #5c7cfa; } /* indigo */
+.skills .skill-group {
+  position: relative; overflow: hidden; padding-top: 22px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--g) 10%, var(--surface)), var(--surface) 75%);
+}
+.skills .skill-group::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 4px;
+  background: linear-gradient(90deg, var(--g), color-mix(in srgb, var(--g) 35%, transparent));
+}
+.skills .skill-group:hover { border-color: var(--g); }
+.skills .skill-group h3 { display: flex; align-items: center; gap: 10px; color: color-mix(in srgb, var(--g) 60%, var(--text)); }
+.skills .skill-group h3::before {
+  content: ""; flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--g);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--g) 20%, transparent);
+}
+.skills .skill-group .chip {
+  background: color-mix(in srgb, var(--g) 13%, var(--surface)); color: color-mix(in srgb, var(--g) 55%, var(--text));
+  border: 1px solid color-mix(in srgb, var(--g) 30%, transparent);
+}
 
 /* experience as a timeline */
 .job { position: relative; display: grid; grid-template-columns: 170px 1fr; gap: 4px 30px; padding: 0 0 30px; }
@@ -268,15 +300,12 @@ th { color: var(--muted); font-weight: 600; font-size: 0.76rem; text-transform: 
   html, body { background: var(--bg) !important; color: var(--text); }
   *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; animation: none !important; transition: none !important; }
   body { background-image: none !important; }
-  .actions, .session, .gate, .cv-nav, .latest, .portrait, .name-underline, .term-wrap, .term-chips, .loading { display: none !important; }
-  /* Projects stays in the PDF so the Projects link has somewhere to go */
-  .latest.projects { display: block !important; margin-top: 18px; }
+  .actions, .session, .gate, .cv-nav, .latest, .portrait, .name-underline, .term-wrap, .term-chips, .loading, .contact-projects { display: none !important; }
   html { font-size: 13px; }
   body { font-size: 1rem; }
-  /* Order in the PDF: header, personal details + CV, then Projects */
+  /* Order in the PDF: header, then personal details + CV (no Projects) */
   .wrap { padding: 12mm 14mm; max-width: none; display: flex; flex-direction: column; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   #cv { order: 1; }
-  .latest.projects { order: 2; }
   section { padding-top: 22px; }
   .job { padding-bottom: 18px; }
   /* Let long sections flow across pages; keep each entry and its heading together */

@@ -72,7 +72,7 @@ Kept locally in `~/personal/cv-private/` (not published):
 2. Open https://stephen-marshal.github.io/visitors.html and sign in with the owner Google account.
 3. Under **Publish CV content**, choose the edited `cv-content.html`. It goes live immediately.
 
-Anything inside an element with `class="print-only"` (for example the **Personal details** section with email and phone) appears only in the downloaded PDF, not on the web page. The PDF always uses the dark theme, keeps links clickable, and puts **Projects** at the end.
+Anything inside an element with `class="print-only"` (for example the **Personal details** section with email and phone) appears only in the downloaded PDF, not on the web page. The PDF always uses the dark theme and keeps links clickable. The signed-in CV and the PDF have no Projects section (the public homepage keeps it), and the Projects links are hidden there too. Skills groups each get their own colour from `style.css`; keep the `.skill-group` / `.chip` markup, because the terminal reads it.
 
 ### See who has viewed the CV
 Open https://stephen-marshal.github.io/visitors.html and sign in as the owner.
