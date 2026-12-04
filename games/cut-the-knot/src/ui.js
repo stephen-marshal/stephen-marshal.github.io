@@ -652,10 +652,19 @@ function renderLoading() {
   show(h("p", { class: "muted", "data-loading": "" }, "Loading…"));
 }
 
+// The gate is a "Sign in to play" button; sign-in itself happens in a pop-up (REQ-AUTH-2).
+// The pop-up uses the site's shared .cta-btn / .popup styles from /style.css.
 function renderGate() {
+  const dialog = h("dialog", { class: "popup", "data-signin": "", "aria-labelledby": "signin-title" },
+    h("div", { class: "popup-head" },
+      h("h2", { id: "signin-title" }, META.signInTitle),
+      h("button", { type: "button", class: "popup-close", "aria-label": "Close", "data-action": "close-sign-in", onclick: () => dialog.close() }, "✕")),
+    h("p", { class: "muted" }, META.signInBody),
+    button("Continue with Google", { class: "g-btn primary", "data-action": "sign-in", onclick: doSignIn }));
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); }); // click on the backdrop
   const action = authFailed
     ? h("p", { class: "auth-error", role: "alert", "data-auth-failed": "" }, META.authUnavailable)
-    : button("Continue with Google", { class: "g-btn primary", "data-action": "sign-in", onclick: doSignIn });
+    : h("button", { type: "button", class: "cta-btn", "data-action": "open-sign-in", onclick: () => dialog.showModal() }, META.signInTitle);
   show(
     h("header", { class: "g-hero" },
       h("p", { class: "eyebrow" }, "A five-night mind game"),
@@ -663,12 +672,9 @@ function renderGate() {
       h("p", { class: "role" }, META.subtitle)),
     knot(),
     h("p", { class: "knot-caption" }, META.knotIntro),
-    h("section", { class: "g-card gate", "data-gate": "" },
-      h("h2", {}, META.signInTitle),
-      h("p", {}, META.signInBody),
-      action,
-      h("p", { class: "privacy" }, META.privacy)),
-    h("p", { class: "read-book", "data-read-book": "" }, META.readBook));
+    h("div", { class: "g-gate", "data-gate": "" }, action),
+    h("p", { class: "read-book", "data-read-book": "" }, META.readBook),
+    dialog);
 }
 
 async function doSignIn() {

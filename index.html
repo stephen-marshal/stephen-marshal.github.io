@@ -12,12 +12,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <script src="theme.js?v=4"></script>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
-<body>
+<body class="home">
+<!-- Hand-drawn wobble for the blueprint drawings (home.js) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</svg>
+
+<nav class="topbar" aria-label="Main">
+  <a class="tb-name" href="#top">Stephen Marshall</a>
+  <div class="tb-links">
+    <a href="blog/">Blog</a>
+    <a href="articles/">Articles</a>
+    <a href="#projects">Projects</a>
+    <button class="cta-btn small" type="button" data-resume>View my resume</button>
+  </div>
+</nav>
+<div class="progress" aria-hidden="true"></div>
+
 <div class="wrap">
 
-  <header class="hero">
+  <header class="hero" id="top">
     <div class="avatar"><img src="img/avatar-sketch.png?v=3" alt="Sketch of Stephen Marshall"></div>
     <div class="hero-copy">
       <p class="eyebrow">DevOps · SRE · Platform Engineering</p>
@@ -25,8 +41,9 @@
       <svg class="name-underline" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 9 C 60 3, 120 3, 180 7 S 280 12, 318 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
       <p class="role">DevOps, SRE &amp; Platform Engineering Artisan</p>
       <blockquote class="quote">“Continuous learning is the minimum requirement for success in any field.”</blockquote>
+      <!-- On screen these links live in the top bar (and here on phones); the LinkedIn one only prints, in the PDF header. -->
       <div class="contact">
-        <a href="https://www.linkedin.com/in/stephenmarshallsheerness" rel="noopener" data-print="linkedin.com/in/stephenmarshallsheerness">
+        <a class="contact-li" href="https://www.linkedin.com/in/stephenmarshallsheerness" rel="noopener" data-print="linkedin.com/in/stephenmarshallsheerness">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
           LinkedIn
         </a>
@@ -44,39 +61,15 @@
         </a>
       </div>
 
+      <div class="hero-cta">
+        <button class="cta-btn" type="button" data-resume>View my resume</button>
+      </div>
+
       <div class="session" id="session" hidden>
         Signed in as <span id="who"></span> · <button class="linkbtn" id="signout">Sign out</button>
       </div>
       <div class="actions" id="actions" hidden>
         <button class="btn" onclick="window.print()">Download / print PDF</button>
-      </div>
-
-      <div class="loading" id="loading">Loading…</div>
-
-      <div class="gate" id="gate" hidden>
-        <p><strong>Want the full CV?</strong> Sign in to see my experience, skills and certifications.</p>
-        <div class="providers">
-          <button class="provider" data-provider="google">
-            <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
-            Continue with Google
-          </button>
-          <button class="provider" data-provider="microsoft" hidden>
-            <svg viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
-            Continue with Microsoft
-          </button>
-          <button class="provider" data-provider="github" hidden>
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-            Continue with GitHub
-          </button>
-        </div>
-        <div class="error" id="error" hidden></div>
-        <div class="note">
-          When you sign in, I record your name, email address and when you visited.
-          <details>
-            <summary>Privacy note</summary>
-            <p>I use this only to know who has viewed my CV so I can follow up professionally. It is never shared or sold, and only I can see it. Records are kept for up to 12 months. To have your details deleted, email <a href="mailto:stephen.marshall.sheerness@gmail.com">stephen.marshall.sheerness@gmail.com</a>. Sign-in is handled by Google Firebase.</p>
-          </details>
-        </div>
       </div>
     </div>
 
@@ -85,6 +78,9 @@
       <figcaption class="tag">$ kubectl get <b>engineer</b></figcaption>
     </figure>
   </header>
+
+  <!-- Picture panels, built by home.js from the cards below that have data-art. -->
+  <div class="gallery" id="gallery"></div>
 
   <section class="term-wrap" id="terminal" aria-label="Interactive terminal: explore my profile with kubectl commands">
     <div class="term">
@@ -106,13 +102,13 @@
   <section class="latest projects" id="projects">
     <h2>Projects</h2>
     <div class="latest-grid">
-      <a class="post-card" href="https://councilofmodels.uk" target="_blank" rel="noopener">
+      <a class="post-card" data-art="council" href="https://councilofmodels.uk" target="_blank" rel="noopener">
         <div class="meta">Founder · Live since Nov 2026 · councilofmodels.uk ↗</div>
         <strong>Council of Models</strong>
         <p>Ask one question and a council of free, open-weight AI models answers it. Each model answers on its own, then they rank each other's answers blind, and a chairman model writes one combined answer that says where they disagreed.</p>
         <p><b>Built with:</b> FastAPI, React, OpenRouter, Docker, Cloudflare Tunnel and Turnstile, on a free Google Cloud VM with auto-deploy from GitHub.</p>
       </a>
-      <a class="post-card" href="games/cut-the-knot/">
+      <a class="post-card" data-art="knot" href="games/cut-the-knot/">
         <div class="meta">Game · Nov 2026 · sign in with Google to play</div>
         <strong>Cut the Knot: a five-night mind game</strong>
         <p>A six-minute browser game about excuses, approval and living in the now, inspired by <i>The Courage to Be Disliked</i>. Each night turns one idea into a mechanic you play, not a quiz you read.</p>
@@ -124,17 +120,17 @@
   <section class="latest" id="latest">
     <h2>Latest writing</h2>
     <div class="latest-grid">
-      <a class="post-card" href="blog/cut-the-knot-spec-first-game/">
+      <a class="post-card" data-art="knot" href="blog/cut-the-knot-spec-first-game/">
         <div class="meta">11 Nov 2026 · Engineering practice</div>
         <strong>I built a mind game spec-first, and the harness did the arguing</strong>
         <span>37 requirements traced to tests, architecture rules in CI, and a zero-dependency Chrome play-through.</span>
       </a>
-      <a class="post-card" href="blog/kubernetes-1-37-for-operators/">
+      <a class="post-card" data-art="k8s" href="blog/kubernetes-1-37-for-operators/">
         <div class="meta">5 Nov 2026 · Kubernetes</div>
         <strong>Kubernetes v1.37, read from the operator's chair</strong>
         <span>The deprecations whose countdown has started, life after Ingress NGINX, and the GA features worth using.</span>
       </a>
-      <a class="post-card" href="blog/opentofu-1-13-quiet-release/">
+      <a class="post-card" data-art="tofu" href="blog/opentofu-1-13-quiet-release/">
         <div class="meta">5 Nov 2026 · OpenTofu</div>
         <strong>OpenTofu 1.13: the quiet release that fixes my loudest plans</strong>
         <span>Cleaner plans with convert and assume, prevent_destroy per environment, and the upgrade notes to watch.</span>
@@ -145,13 +141,13 @@
   <section class="latest reading" id="articles">
     <h2>Articles on Medium</h2>
     <div class="latest-grid">
-      <a class="post-card" href="https://medium.com/@stephen.marshall.sheerness/the-last-pager-on-call-in-2030-when-agents-hold-the-pager-first-76221b89f435" target="_blank" rel="noopener">
+      <a class="post-card" data-art="pager" href="https://medium.com/@stephen.marshall.sheerness/the-last-pager-on-call-in-2030-when-agents-hold-the-pager-first-76221b89f435" target="_blank" rel="noopener">
         <div class="meta">6 Nov 2026 · SRE &amp; AI · Medium ↗</div>
         <strong>The Last Pager: on-call in 2030, when agents hold the pager first</strong>
         <p><b>Takeaway:</b> on-call shifts from doing every step to deciding at the gates, with agents acting only inside identity, policy, state and budget guardrails.</p>
         <p><b>Why read:</b> a 2030 night shift told as a story, ending with six things platform teams can start building in 2026.</p>
       </a>
-      <a class="post-card" href="https://medium.com/@stephen.marshall.sheerness/thinking-in-platforms-why-the-platform-is-the-prerequisite-for-ai-577ead0f824a" target="_blank" rel="noopener">
+      <a class="post-card" data-art="platform" href="https://medium.com/@stephen.marshall.sheerness/thinking-in-platforms-why-the-platform-is-the-prerequisite-for-ai-577ead0f824a" target="_blank" rel="noopener">
         <div class="meta">6 Nov 2026 · Last tech book read · Medium ↗</div>
         <strong>Thinking in Platforms: why the platform is the prerequisite for AI</strong>
         <p><b>Takeaway:</b> AI amplifies what you already have. Without clear interfaces, policy and state, agents just create chaos faster, so build reusable paths first.</p>
@@ -162,8 +158,42 @@
 
   <div id="cv" hidden></div>
 
+  <footer class="site-footer">
+    <p>Being a follower isn't so bad.</p>
+    <a class="li-square" href="https://www.linkedin.com/in/stephenmarshallsheerness" rel="noopener" aria-label="LinkedIn">in</a>
+  </footer>
+
 </div>
+
+<!-- "View my resume" pop-up: the same Google sign-in as before (app.js), now behind the button. -->
+<dialog class="popup" id="resume-dialog" aria-labelledby="rd-title">
+  <div class="popup-head">
+    <h2 id="rd-title">View my resume</h2>
+    <button class="popup-close" type="button" aria-label="Close" data-close>✕</button>
+  </div>
+  <div class="loading" id="loading">Loading…</div>
+  <div class="gate" id="gate" hidden>
+    <p>Sign in to see my experience, skills and certifications.</p>
+    <div class="providers">
+      <button class="provider" data-provider="google">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.8c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.8c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>
+        Continue with Google
+      </button>
+      <button class="provider" data-provider="microsoft" hidden>
+        <svg viewBox="0 0 23 23" aria-hidden="true"><path fill="#f35325" d="M1 1h10v10H1z"/><path fill="#81bc06" d="M12 1h10v10H12z"/><path fill="#05a6f0" d="M1 12h10v10H1z"/><path fill="#ffba08" d="M12 12h10v10H12z"/></svg>
+        Continue with Microsoft
+      </button>
+      <button class="provider" data-provider="github" hidden>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        Continue with GitHub
+      </button>
+    </div>
+    <div class="error" id="error" hidden></div>
+  </div>
+</dialog>
+
+<script type="module" src="home.js?v=1"></script>
 <script type="module" src="terminal.js?v=2"></script>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

@@ -139,9 +139,11 @@ test("REQ-SAFE-1 disclaimer exists and content avoids the safety deny-list", () 
   for (const [path, s] of ALL_TEXT) assert.doesNotMatch(s, deny, path);
 });
 
-test("REQ-AUTH-2 the privacy note says what, why, retention and how to delete", () => {
-  const p = META.privacy;
-  for (const word of [/name/i, /email/i, /answers/i, /scores/i, /never shared or sold/i, /12 months/, /delet/i, /@/]) assert.match(p, word);
+test("REQ-AUTH-2 the sign-in pop-up has a title and one line on why, and no privacy note", () => {
+  assert.equal(META.signInTitle, "Sign in to play");
+  assert.match(META.signInBody, /Google/);
+  assert.ok(!META.signInBody.includes("\n") && META.signInBody.length < 200, "keep the pop-up text to one short line");
+  assert.ok(!("privacy" in META), "the owner chose not to show a privacy note (SPEC REQ-AUTH-2)");
 });
 
 test("REQ-BOOK-1 there is a line encouraging players to read the book", () => {

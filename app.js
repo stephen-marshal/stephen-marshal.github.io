@@ -36,6 +36,8 @@ document.querySelectorAll(".provider").forEach((btn) => {
       await signInWithPopup(auth, providerFor(name));
     } catch (e) {
       if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") return;
+      // e.g. auth/unauthorized-domain when the page isn't on Firebase's authorized domains (127.0.0.1 isn't; localhost is)
+      console.warn("Sign-in failed:", e.code ?? e.message);
       $("error").textContent = e.code === "auth/account-exists-with-different-credential"
         ? "You've signed in here before with a different method using this email. Please use that one."
         : "Sign-in failed. Please try again.";

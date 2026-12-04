@@ -1,6 +1,6 @@
 # Cut the Knot — Specification
 
-Status: **v2.0** (v1.0 shipped 2026-11-11; v2 adds sign-in and player stats) · Owner: Stephen Marshall · Source of truth for behaviour.
+Status: **v2.1** (v1.0 shipped 2026-11-11; v2 adds sign-in and player stats; v2.1 moves sign-in into a pop-up with no privacy note) · Owner: Stephen Marshall · Source of truth for behaviour.
 
 > This file is written **before** code. Every requirement has an ID (`REQ-…`).
 > Every ID must be covered by at least one automated test that names it.
@@ -87,7 +87,7 @@ knot is cut.
 ### 4.5c Sign-in and player stats (v2)
 
 - **REQ-AUTH-1** Playing requires signing in with Google (Firebase Authentication, the same project as the CV site). Signed out, every route shows the sign-in gate, and the hash is kept so the player lands where they meant to after signing in. Signed in, the nav shows who is signed in and offers Sign out.
-- **REQ-AUTH-2** The gate states, before sign-in, what is recorded (name, email, answers, scores and play times), why, that it is never shared or sold, that it is kept for up to 12 months, and how to ask for deletion.
+- **REQ-AUTH-2** Sign-in happens in a pop-up. The gate shows a **Sign in to play** button, which opens a dialog with the title, one line on why to sign in, **Continue with Google**, and a close button (Escape also closes it). The gate and the pop-up show no privacy note: the owner decided on 2026-12-04 not to show one, knowing that sign-in still records name, email, answers, scores and play times.
 - **REQ-AUTH-3** If the sign-in service cannot load (offline, or blocked by an extension), the game says so plainly instead of breaking.
 - **REQ-STATS-1** When a night is finished, the player's best score for that night and their latest answer to each item are merged into Firestore `ctk_players/{uid}`. After all five nights, courage and archetype are saved too. A failed save never blocks play. On sign-in, saved best scores are merged into local progress, so progress follows the player across devices.
 - **REQ-STATS-2** The owner-only `/visitors.html` page shows Cut the Knot stats, loaded only after the owner check: players, how many finished, average courage, archetype counts, a table of players, and every question's % correct with the most common wrong answer, hardest first. The numbers come from the pure `engine.aggregateStats`.

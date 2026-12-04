@@ -31,7 +31,8 @@ Visitor ──► stephen-marshal.github.io  (GitHub Pages: public login screen 
 
 | File | Purpose |
 |---|---|
-| `index.html` | Public page: header, sign-in buttons, privacy note, and the container the CV loads into |
+| `index.html` | Public page: top bar, intro panel, the project/writing/article cards, footer, the "View my resume" pop-up (sign-in buttons), and the container the CV loads into |
+| `home.js` | Homepage look: builds one full-screen picture panel per card that has a `data-art` attribute (title, date and link are read from the card), holds the blueprint-style drawings (inline SVG, keyed by `data-art`), draws the right-edge scroll line, opens and closes the pop-up, and moves the Light/Dark switch into the top bar (footer on phones). Sign-in stays in `app.js`. |
 | `app.js` | Handles sign-in, records the visit, then loads the CV from Firestore |
 | `visitors.html` | Owner-only page: visitor table, plus a file picker to publish CV content |
 | `firebase-config.js` | Firebase web config and the owner email |
@@ -44,7 +45,8 @@ Visitor ──► stephen-marshal.github.io  (GitHub Pages: public login screen 
 ### Add a Medium article
 1. Add it to `articles/index.html`, newest first, with a two-line **Takeaway** and **Why read**.
 2. Add a card to the **Articles on Medium** section in `index.html`. This section shows only when signed out.
-3. Commit and push.
+3. Optional picture panel: add `data-art="<name>"` to the card and a drawing with that name to `ART` in `home.js`. The same works for any card in Projects or Latest writing. Cards without `data-art` get no panel, and only the first card per drawing gets one.
+4. Commit and push.
 
 ### Add a blog post
 1. Copy an existing `blog/<slug>/` folder and rename it to the new slug, then edit the post.
@@ -138,5 +140,7 @@ A CV site uses a tiny fraction of this. If Firebase ever suggests upgrading to *
 
 ## Privacy
 
-The sign-in screen tells visitors what is recorded (name, email, visit times), why, how long it is kept (up to 12 months), and how to ask for deletion.
-Keep that note accurate if anything changes, because it is what UK GDPR requires.
+Decision (4 Dec 2026, owner): neither sign-in pop-up (View my resume, Cut the Knot) shows a privacy note, and there is no privacy page.
+Sign-in still records name, email and visit times (plus answers and scores in the game), and Google's own sign-in screen shows that the name and email are shared.
+This was chosen knowing that UK GDPR expects visitors to be told what is kept, why, for how long and how to ask for deletion. The previous wording is in git history if it is ever needed again.
+Deletion requests are still handled as in **Delete a visitor's data** above.
