@@ -42,6 +42,7 @@ CI runs both (`.github/workflows/cut-the-knot.yml`).
 
 ## Sign-in and stats (v2)
 - Players sign in with Google through the CV site's Firebase project (`/firebase-config.js`).
+- Sign-in is a pop-up behind a **Sign in to play** button (REQ-AUTH-2). It uses the site's shared `.cta-btn` and `.popup` styles from `/style.css`, so renaming those there breaks this game. Local sign-in only works on `localhost`, not `127.0.0.1` (not a Firebase authorized domain).
 - Player records live in Firestore `ctk_players/{uid}`. Allowed fields are `engine.PLAYER_FIELDS`.
 - The **security rules are not in this repo.** They live in `~/personal/cv-private/firestore.rules`. If you change `PLAYER_FIELDS`, change the rules too and deploy them:
   `cd ~/personal/cv-private && npx firebase-tools --project stephen-marshall-cv deploy --only firestore:rules`

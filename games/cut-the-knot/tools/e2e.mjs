@@ -155,19 +155,29 @@ async function main() {
     ok("REQ-AUTH-3 a blocked sign-in SDK shows a plain message");
     errors.length = 0; // the deliberately blocked request is logged as a network error
 
-    // Signed out: every route shows the gate with the privacy note and the book line.
+    // Signed out: every route shows the gate (a "Sign in to play" button) and the book line.
     authMode = "fake";
     await send("Page.reload");
-    await waitFor(`document.querySelector('[data-gate] [data-action="sign-in"]')`, "sign-in gate");
-    const privacy = await evaluate(`document.querySelector("[data-gate] .privacy").textContent`);
-    if (!/12 months/.test(privacy) || !/answers/.test(privacy)) throw new Error("privacy note incomplete");
-    ok("REQ-AUTH-2 privacy note shown before sign-in");
+    await waitFor(`document.querySelector('[data-gate] [data-action="open-sign-in"]')`, "sign-in gate");
     await waitFor(`document.querySelector("[data-read-book]")`, "read-the-book line on the gate");
     ok("REQ-BOOK-1 the gate encourages reading the book");
     await shot("00-gate-phone-light");
+    // The button opens the sign-in pop-up; the close button and Escape dismiss it.
+    if (await evaluate(`document.querySelector("[data-signin]").open`)) throw new Error("sign-in pop-up open before the button was pressed");
+    await click('[data-action="open-sign-in"]');
+    await waitFor(`document.querySelector("[data-signin]").open && document.querySelector('[data-signin] [data-action="sign-in"]')`, "sign-in pop-up with Google button");
+    if (await evaluate(`/privacy|12 months|record your/i.test(document.querySelector("[data-gate]").parentElement.textContent)`)) throw new Error("a privacy note is still shown");
+    await shot("01-signin-popup-phone-light");
+    await click('[data-signin] [data-action="close-sign-in"]');
+    await waitFor(`!document.querySelector("[data-signin]").open`, "pop-up closed by its close button");
+    await click('[data-action="open-sign-in"]');
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+    await waitFor(`!document.querySelector("[data-signin]").open`, "pop-up closed by Escape");
+    ok("REQ-AUTH-2 sign-in is a pop-up behind a button, closes with ✕ or Escape, and shows no privacy note");
     await go("#/night/2");
     await waitFor(`document.querySelector("[data-gate]") && !document.querySelector('[data-action="start"]')`, "gate on a deep link");
-    await click('[data-action="sign-in"]');
+    await click('[data-action="open-sign-in"]');
+    await click('[data-signin] [data-action="sign-in"]');
     await waitFor(`document.querySelector('[data-action="start"]') && document.querySelector("#stage h1").textContent === "Fuel or Excuse"`, "night 2 after sign-in");
     await waitFor(`document.getElementById("g-user").textContent.includes("E2E Player")`, "signed-in user in nav");
     ok("REQ-AUTH-1 gate on every route; sign-in keeps the deep link and shows the user");
@@ -282,7 +292,8 @@ async function main() {
     await click('[data-action="sign-out"]');
     await waitFor(`document.querySelector("[data-gate]") && document.getElementById("g-user").hidden`, "gate after sign-out");
     ok("REQ-AUTH-1 signing out returns to the gate");
-    await click('[data-action="sign-in"]');
+    await click('[data-action="open-sign-in"]');
+    await click('[data-signin] [data-action="sign-in"]');
     await waitFor(`!document.querySelector("[data-gate]")`, "signed back in");
 
     if (SHOTS) {

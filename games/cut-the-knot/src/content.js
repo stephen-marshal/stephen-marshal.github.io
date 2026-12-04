@@ -12,8 +12,6 @@ export const META = {
   signInTitle: "Sign in to play",
   signInBody:
     "Sign in with Google to start. Your progress follows you between devices, and your answers help me see which ideas land and which ones trip people up.",
-  privacy:
-    "When you sign in, I record your name, email address, your answers and scores, and when you played. I use this only to see how people play and to improve the game. It is never shared or sold, and only I can see it. Records are kept for up to 12 months. To have your details deleted, email stephen.marshall.sheerness@gmail.com. Sign-in is handled by Google Firebase.",
   authUnavailable:
     "Sign-in couldn't load. You might be offline, or a browser extension might be blocking Google sign-in. Try again, or allow it for this page.",
   readBook:
