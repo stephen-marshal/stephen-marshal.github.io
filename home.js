@@ -140,6 +140,41 @@ const ART = {
     ${titleBlock("TOFU-1.13")}`;
   },
 
+  // Terraform your Claude agents: main.tf → plan → apply → a workspace of agents, state under lock.
+  terraform() {
+    const code = [150, 172, 194, 216, 238, 260, 282].map((y, i) =>
+      `<line x1="${i % 3 ? 116 : 104}" y1="${y}" x2="${[200, 176, 212, 168, 196, 184, 150][i]}" y2="${y}" class="${i === 3 ? "acc" : "faint"}"/>`).join("");
+    const bots = [[540, 180], [660, 180]].map(([x, y]) =>
+      `<line x1="${x}" y1="${y - 14}" x2="${x}" y2="${y - 2}" class="ink"/><circle cx="${x}" cy="${y - 18}" r="5" class="fa2"/>` +
+      `<rect x="${x - 26}" y="${y}" width="52" height="36" rx="9" class="ink bgfill"/>` +
+      `<circle cx="${x - 10}" cy="${y + 17}" r="3.5" class="fa"/><circle cx="${x + 10}" cy="${y + 17}" r="3.5" class="fa"/>` +
+      `<rect x="${x - 18}" y="${y + 40}" width="36" height="26" rx="6" class="ink"/>`).join("");
+    return `<g class="sk">
+      <path d="M84 110H196L230 144V330H84Z" class="ink bgfill"/><path d="M196 110V144H230" class="ink"/>
+      ${code}
+      <path d="M250 220H452" class="acc thick"/><path d="M440 208l14 12-14 12" class="acc thick"/>
+      <circle cx="300" cy="220" r="15" class="ink bgfill"/><circle cx="351" cy="220" r="15" class="ink bgfill"/><circle cx="402" cy="220" r="15" class="acc bgfill"/>
+      <path d="M394 221l6 6 10-12" class="acc"/>
+      <rect x="470" y="112" width="262" height="250" rx="14" class="ink dash"/>
+      ${bots}
+      <rect x="566" y="284" width="68" height="44" rx="6" class="acc2 bgfill"/><circle cx="600" cy="306" r="11" class="acc2"/><path d="M600 306l7-6" class="acc2"/>
+      <path d="M380 404v-14a20 20 0 0 1 40 0v14" class="ink"/><rect x="368" y="404" width="64" height="48" rx="6" class="ink bgfill"/>
+      <circle cx="400" cy="424" r="5" class="fa"/><line x1="400" y1="429" x2="400" y2="440" class="ink"/>
+      <path d="M402 266V384" class="faint dash"/>
+    </g>
+    <text x="96" y="100" class="ta">main.tf</text>
+    <text x="300" y="256" text-anchor="middle" class="m">plan</text>
+    <text x="351" y="256" text-anchor="middle" class="m">review</text>
+    <text x="402" y="256" text-anchor="middle" class="m">apply</text>
+    <text x="486" y="138" class="m">workspace</text>
+    <text x="540" y="266" text-anchor="middle" class="m">agent v2</text>
+    <text x="660" y="266" text-anchor="middle" class="m">agent v7</text>
+    <text x="600" y="346" text-anchor="middle" class="m">vault</text>
+    <text x="446" y="440" class="m">remote state · locked</text>
+    <text x="250" y="200" class="ta">anthropics/anthropic</text>
+    ${titleBlock("TF-CLAUDE")}`;
+  },
+
   // The Last Pager: a 2030 night-shift pager, three agents behind a guardrail.
   pager() {
     const bots = [150, 400, 650].map((x) =>
