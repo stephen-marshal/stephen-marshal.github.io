@@ -132,7 +132,7 @@ function init() {
     table(["NAME", "ROLE", "STATUS", "URL"], list.map((c) => {
       const parts = c.meta.split("·").map(clean);
       const live = parts.find((x) => /^live/i.test(x));
-      return [c.title.toLowerCase().replace(/\s+/g, "-"), parts[0] || "-", live ? "Running" : "Building", c.href.replace(/^https?:\/\//, "").replace(/\/$/, "")];
+      return [c.title.split(":")[0].trim().toLowerCase().replace(/\s+/g, "-"), parts[0] || "-", live ? "Running" : "Building", c.href.replace(/^https?:\/\//, "").replace(/\/$/, "")];
     }));
     line(`<span class="m">Open:</span> ${list.map((c) => link(c.href, c.title)).join(" · ")} <span class="m">· Next:</span> ${cmd("kubectl describe projects")}`);
   }
