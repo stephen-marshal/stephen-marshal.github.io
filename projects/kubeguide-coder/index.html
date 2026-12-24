@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kubeguide-coder: a small Kubernetes model that checks its own YAML — Stephen Marshall</title>
+<meta name="description" content="How I fine-tuned a 1.5B open model into a Kubernetes assistant that calls real tools to validate its YAML, published it on Hugging Face for free, and how you can use it or build your own.">
+<meta property="og:title" content="kubeguide-coder: a small Kubernetes model that checks its own YAML">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="../../theme.js?v=4"></script>
+<link rel="stylesheet" href="../../style.css?v=4">
+<link rel="stylesheet" href="../../blog/blog.css?v=4">
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 4px 0 22px; font-size: 0.95rem; }
+  .table-wrap { margin: 0 0 18px; }
+  .table-wrap td:nth-child(n+2), .table-wrap th:nth-child(n+2) { white-space: nowrap; }
+  tr.hl td { font-weight: 600; }
+  svg .bar-hl { fill: var(--accent); }
+  svg .bar-lo { fill: var(--accent); opacity: 0.35; }
+  svg rect.hit { fill: transparent; }
+  svg g.col:hover .bar-lo { opacity: 0.6; }
+  ol.steps li { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="topnav"><a href="../../">Stephen Marshall</a><a href="../../#projects">← Projects</a></nav>
+
+<article>
+<div class="meta">Project · November–December 2026 · built on free tiers</div>
+<h1>kubeguide-coder: a small Kubernetes model that checks its own YAML</h1>
+<p class="lede">I fine-tuned a 1.5-billion-parameter open model to answer Kubernetes questions and to run real validators on the manifests it writes before it answers. Then I published it on Hugging Face. This page covers how I built it, how to use it, and what you need to build something like it.</p>
+
+<div class="links">
+  <a href="https://huggingface.co/stephen-marshal/kubeguide-coder-1.5B" target="_blank" rel="noopener">Model ↗</a>
+  <a href="https://huggingface.co/stephen-marshal/kubeguide-coder-1.5B-GGUF" target="_blank" rel="noopener">GGUF for llama.cpp / Ollama ↗</a>
+  <a href="https://huggingface.co/datasets/stephen-marshal/kubeguide-coder-train" target="_blank" rel="noopener">Training data ↗</a>
+</div>
+
+<h2>What it does</h2>
+
+<p>Ask it something like <i>"Write a Deployment for nginx with 3 replicas, resource limits and probes"</i>. It writes the manifest, then calls <code>validate_yaml</code> to check it against the Kubernetes v1.37 schema. If the validator finds an error, the model fixes it and answers with the corrected YAML and the commands to apply it. It has four tools:</p>
+
+<ul>
+  <li><code>validate_yaml</code>: schema check against the v1.37 API (kubeconform <code>-strict</code>), plus rules a schema can't express, such as RBAC on core resources needing <code>apiGroups: [""]</code>.</li>
+  <li><code>lint_yaml</code>: best-practice review with kube-linter (missing probes, no limits, <code>latest</code> tags, running as root).</li>
+  <li><code>explain_field</code>: an offline <code>kubectl explain</code>, read from the v1.37 OpenAPI spec.</li>
+  <li><code>search_docs</code>: keyword search (BM25) over the kubernetes.io documentation.</li>
+</ul>
+
+<p>The point is not that a small model knows everything. It doesn't. The point is that a model small enough for a laptop can learn to <strong>check its own work with the same tools an engineer would use</strong>, instead of sounding confident.</p>
+
+<h2>How I built it</h2>
+
+<p>It took 34 working days between 4 November and 24 December 2026. All the GPU work ran on Kaggle's free T4 notebooks; my laptop only ran scripts and checks. The whole project cost nothing.</p>
+
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 760 150" role="img" aria-labelledby="p-t p-d">
+  <title id="p-t">The build pipeline</title>
+  <desc id="p-d">Six stages from left to right: write the exam, build the data, fine-tune with LoRA, add tools and an agent loop, merge and convert to GGUF, publish on Hugging Face. An arrow from the last stage back to the exam shows that every stage is scored on the same exam.</desc>
+  <g font-size="12" text-anchor="middle">
+    <rect class="box-accent" x="8" y="30" width="108" height="58" rx="8"/>
+    <text x="62" y="55" font-weight="600">1. Exam</text><text x="62" y="73" class="muted">50 questions</text>
+    <rect class="box" x="134" y="30" width="108" height="58" rx="8"/>
+    <text x="188" y="55" font-weight="600">2. Data</text><text x="188" y="73" class="muted">docs + teacher</text>
+    <rect class="box" x="260" y="30" width="108" height="58" rx="8"/>
+    <text x="314" y="55" font-weight="600">3. LoRA</text><text x="314" y="73" class="muted">free Kaggle T4</text>
+    <rect class="box" x="386" y="30" width="108" height="58" rx="8"/>
+    <text x="440" y="55" font-weight="600">4. Tools</text><text x="440" y="73" class="muted">agent loop</text>
+    <rect class="box" x="512" y="30" width="108" height="58" rx="8"/>
+    <text x="566" y="55" font-weight="600">5. Release</text><text x="566" y="73" class="muted">merge + GGUF</text>
+    <rect class="box" x="638" y="30" width="114" height="58" rx="8"/>
+    <text x="695" y="55" font-weight="600">6. Publish</text><text x="695" y="73" class="muted">Hugging Face</text>
+  </g>
+  <g class="arrow">
+    <path d="M116 59h16M242 59h16M368 59h16M494 59h16M620 59h16"/>
+    <path d="M695 88v32H62V90"/><path d="M56 98l6-8 6 8"/>
+  </g>
+  <text x="380" y="138" text-anchor="middle" font-size="12" class="muted">every stage is scored on the same exam</text>
+</svg>
+</div>
+<figcaption>The pipeline. The exam came first, and every model, setting and file was scored on it.</figcaption>
+</figure>
+
+<h3>1. The exam came first</h3>
+<p>Before training anything, I wrote 50 Kubernetes questions covering manifests, networking, RBAC, storage and troubleshooting. Each one has automatic checks: the YAML must pass the v1.37 schema, must contain the right objects, must mention key commands (a CrashLoopBackOff answer has to use <code>kubectl logs --previous</code>), and must not give harmful advice. "Fully correct" means every check passed. The exam is frozen and is never used as training data, and a leak check enforces that on every data build.</p>
+
+<h3>2. The data</h3>
+<p>Everything comes from the Kubernetes documentation (CC BY 4.0, attributed). A larger "teacher" model, Qwen2.5-14B-Instruct, wrote question-answer pairs from documentation chunks. A script built more pairs straight from the docs (example manifests, kubectl tasks, API fields). Every pair passed automatic checks and an LLM judge before it was kept. For the agent skills, the same teacher solved training questions with the real tools, and only runs whose final YAML validated were kept. The final set is 600 training and 33 validation conversations.</p>
+
+<h3>3. Fine-tuning, and getting it wrong first</h3>
+<p>I trained LoRA adapters on Qwen2.5-Coder-1.5B-Instruct. My first fine-tune scored <strong>0 out of 50</strong>. The untouched model gets 14. The data had taught a style (short, YAML-first answers) instead of skills, because it held no troubleshooting at all. Fixing the data mix, the teacher prompt and the training settings took two more rounds: v2 was the first fine-tune to beat the base model, with 21 out of 50.</p>
+
+<h3>4. Documentation lookup and tools</h3>
+<p>Giving the model the top five documentation excerpts for each question (retrieval, or "RAG") helped the base model more than my fine-tunes. Then I added the tools and an agent loop. At first the fine-tuned agent never called a tool. In this base model the special token <code>&lt;tool_call&gt;</code> had never been trained, so it was almost indistinguishable from another special token, and LoRA can't change token embeddings. Training those two embedding rows next to the LoRA took tool-call accuracy from 0% to 94%.</p>
+
+<h3>5. Release: measure the file you ship</h3>
+<p>I merged the adapter into a standalone model and converted it to GGUF, the file format llama.cpp and Ollama use, in two sizes. Then I put every file through the same exam. The merged model got exactly the same 23 questions right as the adapter. The 8-bit file (Q8_0) matched it. The 4-bit file (Q4_K_M) dropped to 14: it still called the tools, but often ignored what they said. Without that test I would have recommended the smaller file.</p>
+
+<figure>
+<div class="diagram">
+<svg viewBox="0 0 760 300" role="img" aria-labelledby="c-t c-d">
+  <title id="c-t">Answers fully correct out of 50, by milestone</title>
+  <desc id="c-d">Base model 14; first fine-tune 0; fine-tune v1 12; fine-tune v2 21; base model with documentation 20; fine-tune v3 with documentation 19; base model with documentation and an external repair loop 23; fine-tuned agent calling tools itself 23; released Q8_0 file 25. The same data is in the results table below.</desc>
+  <!-- plot: x0=70, width 680, 9 columns of 75.5; y: 0 at 240, 50 at 40 (4 px per answer) -->
+  <g class="line">
+    <line x1="64" y1="240" x2="750" y2="240"/>
+    <line x1="64" y1="140" x2="750" y2="140" stroke-dasharray="3 5"/>
+    <line x1="64" y1="40" x2="750" y2="40" stroke-dasharray="3 5"/>
+  </g>
+  <g font-size="11" class="muted" text-anchor="end">
+    <text x="58" y="244">0</text><text x="58" y="144">25</text><text x="58" y="44">50</text>
+  </g>
+  <g font-size="11" text-anchor="middle">
+    <g class="col"><title>Base model, plain: 14 / 50</title><rect class="hit" x="72" y="30" width="72" height="250"/><rect class="bar-lo" x="88" y="184" width="40" height="56" rx="4"/><text x="108" y="258">base</text></g>
+    <g class="col"><title>First fine-tune (v0): 0 / 50</title><rect class="hit" x="147" y="30" width="72" height="250"/><rect class="bar-lo" x="163" y="238" width="40" height="2" rx="1"/><text x="183" y="230" font-weight="600">0</text><text x="183" y="258">v0</text></g>
+    <g class="col"><title>Fine-tune v1: 12 / 50</title><rect class="hit" x="223" y="30" width="72" height="250"/><rect class="bar-lo" x="239" y="192" width="40" height="48" rx="4"/><text x="259" y="258">v1</text></g>
+    <g class="col"><title>Fine-tune v2: 21 / 50 (first to beat the base model)</title><rect class="hit" x="298" y="30" width="72" height="250"/><rect class="bar-lo" x="314" y="156" width="40" height="84" rx="4"/><text x="334" y="148" font-weight="600">21</text><text x="334" y="258">v2</text></g>
+    <g class="col"><title>Base model + documentation (RAG): 20 / 50</title><rect class="hit" x="374" y="30" width="72" height="250"/><rect class="bar-lo" x="390" y="160" width="40" height="80" rx="4"/><text x="410" y="258">base</text><text x="410" y="272">+ docs</text></g>
+    <g class="col"><title>Fine-tune v3 + documentation: 19 / 50</title><rect class="hit" x="449" y="30" width="72" height="250"/><rect class="bar-lo" x="465" y="164" width="40" height="76" rx="4"/><text x="485" y="258">v3</text><text x="485" y="272">+ docs</text></g>
+    <g class="col"><title>Base model + documentation + external repair loop: 23 / 50</title><rect class="hit" x="525" y="30" width="72" height="250"/><rect class="bar-lo" x="541" y="148" width="40" height="92" rx="4"/><text x="561" y="140" font-weight="600">23</text><text x="561" y="258">base +</text><text x="561" y="272">repair</text></g>
+    <g class="col"><title>Fine-tuned agent, calls tools itself: 23 / 50</title><rect class="hit" x="600" y="30" width="72" height="250"/><rect class="bar-lo" x="616" y="148" width="40" height="92" rx="4"/><text x="636" y="140" font-weight="600">23</text><text x="636" y="258">agent</text></g>
+    <g class="col"><title>Released Q8_0 file, on CPU: 25 / 50</title><rect class="hit" x="676" y="30" width="72" height="250"/><rect class="bar-hl" x="692" y="140" width="40" height="100" rx="4"/><text x="712" y="132" font-weight="600">25</text><text x="712" y="258" font-weight="600">release</text></g>
+  </g>
+</svg>
+</div>
+<figcaption>Answers fully correct out of 50, in project order. Hover a bar for its full name. The jumps between bars come from changes in data and setup, not only from training.</figcaption>
+</figure>
+
+<h3>6. Publishing</h3>
+<p>I uploaded the model, the GGUF files and the training data with the <code>hf</code> command-line tool. Each went up as a private repository first. I checked every uploaded file against my local copy by hash, then made them public. I had also built a demo app for a Hugging Face Space, but Spaces running Docker or Gradio on the free CPU now need a paid PRO account. For now, the model is something you run yourself.</p>
+
+<h2>Results</h2>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Setup (same 50-question exam)</th><th>Checks passed</th><th>Fully correct</th></tr></thead>
+  <tbody>
+    <tr><td>Base model, plain</td><td>74%</td><td>14 / 50</td></tr>
+    <tr><td>Base model + documentation excerpts</td><td>83%</td><td>20 / 50</td></tr>
+    <tr><td>Base model + documentation + an external validate-and-repair loop</td><td>84%</td><td>23 / 50</td></tr>
+    <tr><td>kubeguide-coder, calling tools itself</td><td>83%</td><td>23 / 50</td></tr>
+    <tr class="hl"><td>kubeguide-coder Q8_0 GGUF on CPU (recommended)</td><td>85%</td><td>25 / 50</td></tr>
+    <tr><td>kubeguide-coder Q4_K_M GGUF on CPU</td><td>75%</td><td>14 / 50</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The honest summary: the fine-tune matches the best result I could get from the base model, but the base model only gets there when I build a repair loop around it, and the fine-tune runs that loop itself. On 50 questions, the 2-answer gain of the Q8_0 file is within run-to-run noise, not an improvement.</p>
+
+<h2>How to use it</h2>
+
+<p>The easiest way is the 8-bit GGUF file (1.65 GB) with <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a>. It runs on a laptop CPU, and faster with a GPU:</p>
+
+<pre><code>ollama run hf.co/stephen-marshal/kubeguide-coder-1.5B-GGUF:Q8_0</code></pre>
+
+<p>Or with llama.cpp, which gives you an OpenAI-compatible API that returns tool calls:</p>
+
+<pre><code>llama-server -hf stephen-marshal/kubeguide-coder-1.5B-GGUF:Q8_0 --jinja -c 16384</code></pre>
+
+<p>To get the behaviour it was trained for:</p>
+<ul>
+  <li><strong>Use its system prompt.</strong> It's in <code>system_prompt.txt</code> in the model repo.</li>
+  <li><strong>Pass the tool schemas</strong> from <code>tools.json</code>, then run the tools when it calls them: <code>validate_yaml</code> is kubeconform <code>-strict</code> against the v1.37 schema, and <code>lint_yaml</code> is kube-linter. Send each result back as a <code>tool</code> message.</li>
+  <li><strong>For factual questions, paste a few documentation excerpts</strong> into the question first. That's the format it was trained on. The model card shows the exact layout and a Python example with transformers.</li>
+</ul>
+
+<div class="callout"><strong>Review every manifest before you apply it.</strong> It's a 1.5B model that gets about half of the exam fully right. Schema checks also miss some rules: in one test it set <code>successThreshold: 2</code> on a liveness probe, which Kubernetes rejects. And never paste secrets, kubeconfigs or company configuration into any assistant.</div>
+
+<h2>Building your own model project on Hugging Face</h2>
+
+<p>You don't need a paid GPU or a big budget to fine-tune and publish a useful small model. Here's what I'd tell someone starting out:</p>
+
+<ol class="steps">
+  <li><strong>Pick a narrow job and a small open model.</strong> "Kubernetes manifests" is narrow enough to test. Choose a base model whose licence lets you publish a fine-tune (Qwen2.5 is Apache-2.0), in the 0.5B–3B range so it trains on a free GPU.</li>
+  <li><strong>Write the exam before you train.</strong> Use 30–50 questions with automatic checks, and never train on them. Score the base model first, plain and with simple help such as retrieval. That's the bar to beat, and it's often higher than you'd expect.</li>
+  <li><strong>Use data you're allowed to use, and say where it came from.</strong> Documentation under CC BY, attributed in your cards. A larger open model can write examples for you, but filter them with automatic checks and keep only what passes.</li>
+  <li><strong>Train with LoRA on free GPUs.</strong> Kaggle gives about 30 GPU hours a week on T4s. LoRA with Hugging Face PEFT trains a 1.5B model in an hour or two. Keep each training run as a separate, re-runnable notebook version.</li>
+  <li><strong>Check the mechanism, not just the score.</strong> A score can look fine while the model does something else entirely. My agent scored 21/50 while never running a single tool. Read the outputs, not just the totals.</li>
+  <li><strong>Release properly.</strong> Merge the adapter into a full model, convert to GGUF with llama.cpp, and run the exam on every file you publish, through the runtime people will use.</li>
+  <li><strong>Publish with good cards.</strong> The model card's metadata (<code>base_model</code>, <code>license</code>, <code>pipeline_tag</code>) links your model to its base on the Hub. Upload privately with <code>hf upload</code>, check the files, then make it public. Once it's public, copies can't be recalled.</li>
+  <li><strong>Plan the demo early.</strong> Static Spaces are free. Spaces that run a server (Gradio or Docker) on the free CPU need a PRO account as of December 2026, so check the current terms before you build one.</li>
+  <li><strong>Keep private things private.</strong> Nothing from an employer, no secrets, no personal data in data, prompts or cards. I ran an automatic check on every file before it left my laptop.</li>
+</ol>
+
+<h2>What I'd do differently</h2>
+<ul>
+  <li>Build the tools and the repair loop earlier. For a small model, an external checker did more than most of my training rounds.</li>
+  <li>Inspect the special tokens of the base model before teaching it a new format. It would have saved a day.</li>
+  <li>Check hosting costs before building the demo.</li>
+</ul>
+
+<div class="sources">
+  <p><strong>Links and credits</strong></p>
+  <ul>
+    <li><a href="https://huggingface.co/stephen-marshal/kubeguide-coder-1.5B" target="_blank" rel="noopener">kubeguide-coder-1.5B</a> (Apache-2.0), fine-tuned from <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct" target="_blank" rel="noopener">Qwen2.5-Coder-1.5B-Instruct</a>.</li>
+    <li><a href="https://huggingface.co/datasets/stephen-marshal/kubeguide-coder-train" target="_blank" rel="noopener">kubeguide-coder-train</a> (CC BY 4.0): derived from the Kubernetes documentation © The Kubernetes Authors, CC BY 4.0.</li>
+    <li>Tools: <a href="https://github.com/yannh/kubeconform" target="_blank" rel="noopener">kubeconform</a>, <a href="https://github.com/stackrox/kube-linter" target="_blank" rel="noopener">kube-linter</a>, <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener">llama.cpp</a>.</li>
+    <li>Not affiliated with or endorsed by the Kubernetes project, the CNCF or the Linux Foundation.</li>
+  </ul>
+</div>
+</article>
+</div>
+</body>
+</html>

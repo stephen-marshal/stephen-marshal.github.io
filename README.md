@@ -41,11 +41,18 @@ Visitor ──► stephen-marshal.github.io  (GitHub Pages: public login screen 
 | `blog/` | Public blog: `index.html` lists posts, one folder per post (`blog/<slug>/index.html`), shared `blog.css`. Diagrams are inline SVG. |
 | `terminal.js` | Interactive `kubectl` terminal on the homepage. Public resources (engineer, linkedin, blog, articles, how-i-work, dog) work for everyone. CV resources (summary, skills, experience / `logs career`, certifications, education, writing) are read from the signed-in CV in `#cv`, and return a "Forbidden + sign in" message when signed out. Blog and article lists come from the homepage cards. **The public "How I Work" list is copied in `PRINCIPLES`; keep it in step with `cv-content.html`.** `app.js` sends `cv:auth` and `cv:ready` events to it. |
 | `articles/` | Index of longer articles published on Medium (links out). Reached from the "Articles" button in the header. |
+| `projects/` | One page per project that has no site of its own (`projects/<slug>/index.html`), styled like a blog post (`blog/blog.css`). Linked from its card in **Projects** on the homepage. |
 
 ### Add a Medium article
 1. Add it to `articles/index.html`, newest first, with a two-line **Takeaway** and **Why read**.
 2. Add a card to the **Articles on Medium** section in `index.html`. This section shows only when signed out.
 3. Optional picture panel: add `data-art="<name>"` to the card and a drawing with that name to `ART` in `home.js`. The same works for any card in Projects or Latest writing. Cards without `data-art` get no panel, and only the first card per drawing gets one.
+4. Commit and push.
+
+### Add a project page
+1. Copy `projects/kubeguide-coder/` to `projects/<slug>/` and edit it (it uses `../../style.css` and `../../blog/blog.css`).
+2. Add a card to the **Projects** section in `index.html`, newest first, linking to `projects/<slug>/`. The terminal's `kubectl get projects` reads these cards: the first part of the meta line is the role, and a part starting with "Live" shows the project as Running.
+3. Optional picture panel: `data-art="<name>"` on the card plus a drawing in `ART` in `home.js`.
 4. Commit and push.
 
 ### Add a blog post
