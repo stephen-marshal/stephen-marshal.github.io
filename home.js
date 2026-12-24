@@ -39,6 +39,40 @@ const spokes = (cx, cy, r0, r1, n, cls) =>
 
 // ---------- the drawings (viewBox 0 0 800 480) ----------
 const ART = {
+  // kubeguide-coder: a small model chip wired to four tools; it writes a manifest, validates, fixes, ships.
+  kubeguide() {
+    const pins = [190, 210, 230, 250, 270].map((y) => `<path d="M306 ${y}h14M480 ${y}h14"/>`).join("") +
+      [350, 375, 400, 425, 450].map((x) => `<path d="M${x} 156v14M${x} 290v14"/>`).join("");
+    return `<g class="sk">
+      <rect x="36" y="40" width="200" height="50" rx="16" class="ink"/>
+      <path d="M80 90l-6 20 22-20" class="ink"/>
+      <rect x="60" y="130" width="180" height="46" rx="6" class="ink bgfill"/>
+      <rect x="60" y="330" width="180" height="46" rx="6" class="ink bgfill"/>
+      <rect x="560" y="150" width="190" height="46" rx="6" class="acc bgfill"/>
+      <rect x="560" y="330" width="190" height="46" rx="6" class="ink bgfill"/>
+      <path d="M240 153C280 153 290 200 320 205M240 353C280 353 290 270 320 265M494 270C530 280 530 350 560 353" class="faint dash"/>
+      <path d="M494 196C520 170 535 168 556 170" class="acc thick"/><path d="M548 162l9 8-11 5" class="acc"/>
+      <path d="M560 186C530 222 515 228 496 232" class="acc2 dash"/>
+      <g class="ink">${pins}</g>
+      <rect x="320" y="170" width="160" height="120" rx="10" class="ink bgfill"/>
+      <path d="M368 360h52l16 16v80h-68z M420 360v16h16" class="ink bgfill"/>
+      <path d="M380 392h40M380 406h32M380 420h40" class="faint"/>
+      <path d="M384 438l10 10 20-22" class="acc thick"/>
+      <path d="M400 290v70" class="faint dash"/>
+    </g>
+    <text x="136" y="70" text-anchor="middle">a Deployment, please?</text>
+    <text x="150" y="158" text-anchor="middle">search_docs</text>
+    <text x="150" y="358" text-anchor="middle">explain_field</text>
+    <text x="655" y="178" text-anchor="middle" class="ta">validate_yaml</text>
+    <text x="655" y="358" text-anchor="middle">lint_yaml</text>
+    <text x="526" y="150" text-anchor="middle" class="m ta">check</text>
+    <text x="528" y="250" text-anchor="middle" class="m ta2">✗ fix</text>
+    <text x="400" y="232" text-anchor="middle" class="ta big">1.5B</text>
+    <text x="400" y="256" text-anchor="middle" class="m">qwen2.5-coder</text>
+    <text x="560" y="440" class="m">validated → answer</text>
+    ${titleBlock("KUBEGUIDE-1.5B")}`;
+  },
+
   // Council of Models: six models round a table, a chairman, blind ranking, one answer.
   council() {
     const models = [[160, 200], [140, 340], [290, 416], [510, 416], [660, 340], [640, 200]];

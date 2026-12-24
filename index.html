@@ -102,6 +102,12 @@
   <section class="latest projects" id="projects">
     <h2>Projects</h2>
     <div class="latest-grid">
+      <a class="post-card" data-art="kubeguide" href="projects/kubeguide-coder/">
+        <div class="meta">Creator · Live on Hugging Face since Dec 2026 · project page</div>
+        <strong>kubeguide-coder: a small Kubernetes model that checks its own YAML</strong>
+        <p>A 1.5B open model I fine-tuned to answer Kubernetes questions and to run real validators (kubeconform, kube-linter) on its own manifests before it answers. Published free on Hugging Face as a model, GGUF files for Ollama and llama.cpp, and the training data.</p>
+        <p><b>Built with:</b> Qwen2.5-Coder, LoRA (PEFT) on free Kaggle GPUs, a 50-question automated exam, retrieval over the Kubernetes docs, tool calling, llama.cpp GGUF.</p>
+      </a>
       <a class="post-card" data-art="council" href="https://councilofmodels.uk" target="_blank" rel="noopener">
         <div class="meta">Founder · Live since Nov 2026 · councilofmodels.uk ↗</div>
         <strong>Council of Models</strong>
@@ -198,7 +204,7 @@
   </div>
 </dialog>
 
-<script type="module" src="home.js?v=2"></script>
+<script type="module" src="home.js?v=3"></script>
 <script type="module" src="terminal.js?v=2"></script>
 <script type="module" src="app.js?v=8"></script>
 </body>
